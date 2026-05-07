@@ -30,4 +30,26 @@ class PrimitiveExecutor:
                 wait_result=bool(params.get("wait_result", True)),
                 timeout=float(params.get("timeout", 15.0)),
             )
+        if primitive == "team_goto":
+            behavior_timeout = float(params.get("timeout", 60.0))
+            return self._adapter.execute_team_goto(
+                team_name=str(params["team_name"]),
+                x=float(params["x"]),
+                y=float(params["y"]),
+                tolerance=float(params.get("tolerance", 0.22)),
+                timeout=behavior_timeout,
+                wait_result=bool(params.get("wait_result", True)),
+                result_timeout=float(params.get("result_timeout", behavior_timeout + 30.0)),
+            )
+        if primitive == "formation_goto":
+            behavior_timeout = float(params.get("timeout", 60.0))
+            return self._adapter.execute_formation_goto(
+                members=list(params["members"]),
+                x=float(params["x"]),
+                y=float(params["y"]),
+                tolerance=float(params.get("tolerance", 0.22)),
+                timeout=behavior_timeout,
+                wait_result=bool(params.get("wait_result", True)),
+                result_timeout=float(params.get("result_timeout", behavior_timeout + 30.0)),
+            )
         raise ValueError(f"Unknown primitive: {primitive}")

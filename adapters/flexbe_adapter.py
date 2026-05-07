@@ -95,6 +95,67 @@ class FlexBEAdapter:
             return True
         return bool(result and result.get("status") == "success")
 
+    def execute_team_goto(
+        self,
+        *,
+        team_name: str,
+        x: float,
+        y: float,
+        tolerance: float = 0.22,
+        timeout: float = 60.0,
+        wait_result: bool = True,
+        result_timeout: float = 90.0,
+    ) -> bool:
+        """Drive every member of `team_name` to absolute goal (x, y).
+
+        Dispatches to FlexBE `TeamGotoBehavior` via /pyc2/commands.
+        `result_timeout` must exceed the behavior's internal `timeout`.
+        """
+        payload = {
+            "command": "team_goto",
+            "params": {
+                "team_name": team_name,
+                "x": float(x),
+                "y": float(y),
+                "tolerance": float(tolerance),
+                "timeout": float(timeout),
+            },
+        }
+        result = self._send_command(payload, wait_result=wait_result, timeout=result_timeout)
+        if not wait_result:
+            return True
+        return bool(result and result.get("status") == "success")
+
+    def execute_formation_goto(
+        self,
+        *,
+        members,
+        x: float,
+        y: float,
+        tolerance: float = 0.22,
+        timeout: float = 60.0,
+        wait_result: bool = True,
+        result_timeout: float = 90.0,
+    ) -> bool:
+        """Drive an explicit member list through formation_coordinator to (x, y).
+
+        Dispatches to FlexBE `FormationGotoBehavior` via /pyc2/commands.
+        """
+        payload = {
+            "command": "formation_goto",
+            "params": {
+                "members": list(members),
+                "x": float(x),
+                "y": float(y),
+                "tolerance": float(tolerance),
+                "timeout": float(timeout),
+            },
+        }
+        result = self._send_command(payload, wait_result=wait_result, timeout=result_timeout)
+        if not wait_result:
+            return True
+        return bool(result and result.get("status") == "success")
+
     # --------------- core send/wait logic ---------------
 
     def _ensure_result_subscribed(self) -> None:
